@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>World Conquer 2026</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body class="logged-out">
+    <section class="login-page" id="loginPanel">
+      <div class="login-copy">
+        <p class="eyebrow">World Conquer 2026</p>
+        <h1>Sign in to your assigned country</h1>
+        <p class="subcopy">Players cannot pick countries themselves. The United Nations creates your profile, assigns your nation, and gives you a temporary password.</p>
+      </div>
+      <form class="login-card">
+        <label>Email<input id="loginEmail" maxlength="80" autocomplete="email" placeholder="player@gmail.com" /></label>
+        <label>Password<input id="loginPassword" type="password" maxlength="80" autocomplete="current-password" placeholder="Temporary password" /></label>
+        <button id="loginButton" type="button">Log In</button>
+        <button id="ownerButton" class="secondary-button" type="button">Use UN Admin Email</button>
+        <p id="loginNote">UN Admin login: admin@worldconquer.local</p>
+      </form>
+    </section>
+
+    <div class="app-layout" id="appLayout" hidden>
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">
+            <svg class="globe-logo" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="20"></circle>
+              <path d="M4 24h40M24 4c6 6 9 13 9 20s-3 14-9 20M24 4c-6 6-9 13-9 20s3 14 9 20M9 14c4 3 9 5 15 5s11-2 15-5M9 34c4-3 9-5 15-5s11 2 15 5"></path>
+            </svg>
+          </div>
+          <span id="sidebarIdentity">World room</span>
+        </div>
+        <nav class="tabs" aria-label="Sections">
+          <button class="tab active" data-view="dashboard"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V20h-5v-5H9v5H4z"/></svg></span>Dashboard</button>
+          <button class="tab" data-view="countries"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M4 7l5-2 6 2 5-2v12l-5 2-6-2-5 2zM9 5v12M15 7v12"/></svg></span>Countries</button>
+          <button class="tab" data-view="economy"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M4 19h16M7 16V9M12 16V5M17 16v-7"/></svg></span>Economy</button>
+          <button class="tab" data-view="diplomacy"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M7 12l3 3 7-7M4 20h16M6 4h12"/></svg></span>Diplomacy</button>
+          <button class="tab" data-view="groups"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M7 8h10M7 16h10M5 12h14M12 3l8 5v8l-8 5-8-5V8z"/></svg></span>Groups</button>
+          <button class="tab" data-view="players"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 12a3 3 0 1 0 0-6M3 20a5 5 0 0 1 10 0M13 20a5 5 0 0 1 8 0"/></svg></span>Players</button>
+          <button class="tab" data-view="profile"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg></span>Profile</button>
+          <button class="tab" data-view="articles"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM7 9h10M7 13h6M15 13h2"/></svg></span>The Globe</button>
+          <button class="tab" data-view="write"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 10-10-3-3L5 16zM14 6l3 3M12 20h8"/></svg></span>Newsroom</button>
+          <button class="tab admin-only" data-view="control"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7zM9 12l2 2 4-4"/></svg></span>UN/Admin</button>
+          <button class="tab" data-view="settings"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.3 3.1a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L5.1 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 3.1h5l.3-3.1a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.5a7 7 0 0 0 .1-1z"/></svg></span>Settings</button>
+        </nav>
+      </aside>
+
+      <div class="content-area">
+        <header class="appbar">
+          <label class="search"><span>Search</span><input id="searchInput" placeholder="Search countries, players, diplomacy..." /></label>
+          <div class="search-results" id="searchResults" hidden></div>
+          <button class="icon-button" data-view-shortcut="players" title="Players" aria-label="Players"><svg viewBox="0 0 24 24"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 12a3 3 0 1 0 0-6M3 20a5 5 0 0 1 10 0M13 20a5 5 0 0 1 8 0"/></svg></button>
+          <button class="icon-button" data-view-shortcut="settings" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.3 3.1a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L5.1 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 3.1h5l.3-3.1a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.5a7 7 0 0 0 .1-1z"/></svg></button>
+          <button class="icon-button" id="logoutButton" title="Log out" aria-label="Log out"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M21 4v16h-6"/></svg></button>
+        </header>
+
+        <main class="shell">
+          <section class="hero-card">
+            <div>
+              <p class="eyebrow">Live country dashboard</p>
+              <h1>World Conquer 2026</h1>
+              <p class="subcopy">Country leaders log in to their assigned nation while the United Nations approves diplomacy, edits world statistics, and runs weekly systems.</p>
+            </div>
+            <div class="week-card">
+              <span>Week</span>
+              <strong id="week">1</strong>
+              <small id="nextEconomy">Next economy update loading...</small>
+            </div>
+          </section>
+
+          <section class="view active" id="dashboardView">
+            <div class="dashboard-grid no-map-dashboard">
+              <aside class="panel">
+                <div class="identity" id="identity">Owner admin active.</div>
+                <div class="stats rich-stats" id="stats"></div>
+                <div class="controls">
+                  <button data-action="stimulus">Stimulus</button>
+                  <button data-action="defense">Defense</button>
+                </div>
+                <p class="hint" id="hint">Select countries from the Countries or Economy tabs to inspect them.</p>
+              </aside>
+              <section class="panel dashboard-globe-preview">
+                <div class="panel-title-row">
+                  <h2>The Globe News</h2>
+                  <button class="secondary-button" data-view-shortcut="write" type="button">Open</button>
+                </div>
+                <div id="dashboardGlobePreview"></div>
+              </section>
+              <section class="panel dashboard-online-panel">
+                <div class="panel-title-row">
+                  <h2>Players Online</h2>
+                  <button class="secondary-button" data-view-shortcut="players" type="button">View</button>
+                </div>
+                <div id="dashboardOnlinePlayers"></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="view" id="countriesView">
+            <div class="section-head">
+              <h2>Countries Available</h2>
+              <p>Countries are assigned by admin. Players log in by email and are sent directly to their assigned country.</p>
+            </div>
+            <div class="country-grid" id="countryGrid"></div>
+          </section>
+
+          <section class="view" id="economyView">
+            <div class="section-head">
+              <h2>Weekly Economy</h2>
+              <p>Economies update every real week. Research and troop orders cost treasury money, then finish on future weekly updates after UN approval.</p>
+            </div>
+            <div class="economy-table wide-table" id="economyTable"></div>
+          </section>
+
+          <section class="view" id="diplomacyView">
+            <div class="section-head diplomacy-head">
+              <h2>Diplomacy</h2>
+              <p>Manage military forces, research, alliances, loans, war declarations, and strategic orders. Every request requires United Nations approval.</p>
+            </div>
+            <div class="tool-tabs" id="diplomacyTools">
+              <button class="tool-tab active" data-diplomacy-tool="troops">Troops</button>
+              <button class="tool-tab" data-diplomacy-tool="research">Research</button>
+              <button class="tool-tab" data-diplomacy-tool="nuclear">Nuclear</button>
+              <button class="tool-tab" data-diplomacy-tool="loan">Loans</button>
+              <button class="tool-tab" data-diplomacy-tool="alliance">Alliances</button>
+              <button class="tool-tab" data-diplomacy-tool="orders">Orders</button>
+            </div>
+            <div class="diplomacy-layout">
+              <div class="panel diplomacy-request-card">
+                <h2 id="diplomacyFormTitle">Order Troops</h2>
+                <p class="muted" id="diplomacyFormSubcopy">Orders require UN approval.</p>
+                <label>Target country<select id="diplomacyTarget"></select></label>
+                <label id="relationshipTypeLabel">Request type<select id="relationshipType">
+                  <option value="alliance">Make alliance</option>
+                  <option value="war">Declare war</option>
+                  <option value="peace">Peace treaty</option>
+                  <option value="trade">Trade deal</option>
+                  <option value="aid">Send aid</option>
+                  <option value="nonaggression">Non-aggression pact</option>
+                </select></label>
+                <label>Request title<input id="diplomacyTitle" maxlength="80" placeholder="Order 100K troops..." /></label>
+                <label>Amount or terms<textarea id="diplomacyTerms" maxlength="600" placeholder="Write the agreement terms that the UN must approve..."></textarea></label>
+                <button id="submitDiplomacy">Submit for UN Approval</button>
+                <div class="note-box" id="diplomacyNoteBox">UN approval required.</div>
+                <p class="hint" id="diplomacyHint">Diplomacy is pending until the United Nations approves it.</p>
+              </div>
+              <div class="panel">
+                <h2>Approval Queue</h2>
+                <div id="diplomacyList"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="playersView">
+            <div class="players-layout">
+              <div class="panel">
+                <h2>Players</h2>
+                <div id="playersList"></div>
+              </div>
+              <div class="panel chat-panel">
+                <h2>World Chat</h2>
+                <div class="chat-log" id="chatLog"></div>
+                <div class="chat-compose">
+                  <input id="chatInput" maxlength="260" placeholder="Message all players..." />
+                  <button id="sendChat">Send</button>
+                </div>
+                <p class="hint" id="chatHint">Messages update live for everyone online.</p>
+              </div>
+              <div class="panel direct-panel">
+                <h2>Player to Player</h2>
+                <label>Message player<select id="directPlayerSelect"></select></label>
+                <div class="chat-log direct-log" id="directChatLog"></div>
+                <div class="chat-compose">
+                  <input id="directChatInput" maxlength="260" placeholder="Private message..." />
+                  <button id="sendDirectChat">Send</button>
+                </div>
+                <p class="hint" id="directChatHint">Direct chats are between selected players.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="groupsView">
+            <div class="section-head">
+              <h2>Groups</h2>
+              <p>Unions are created by the UN. Countries can request to join, donate to the union bank, support other members, chat, and track enemies.</p>
+            </div>
+            <div class="union-grid" id="unionGrid"></div>
+          </section>
+
+          <section class="view" id="profileView">
+            <div class="profile-layout">
+              <div class="panel profile-card">
+                <div class="avatar-preview" id="profileAvatar">U</div>
+                <div>
+                  <h2 id="profileName">Your Profile</h2>
+                  <p class="muted" id="profileMeta">Assigned country and role.</p>
+                </div>
+              </div>
+              <div class="panel">
+                <h2>Edit Profile</h2>
+                <label>Display name<input id="profileNameInput" maxlength="36" /></label>
+                <label>Profile picture<input id="profileImageInput" type="file" accept="image/*" /></label>
+                <button id="saveProfile">Save Profile</button>
+                <p class="hint" id="profileHint">Upload a small profile picture so other players can recognize you.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="settingsView">
+            <div class="settings-layout">
+              <div class="panel">
+                <h2>Theme</h2>
+                <label>Dashboard theme<select id="themeSelect">
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                  <option value="ocean">Ocean</option>
+                  <option value="forest">Forest</option>
+                  <option value="royal">Royal</option>
+                  <option value="sunset">Sunset</option>
+                  <option value="graphite">Graphite</option>
+                  <option value="rose">Rose</option>
+                </select></label>
+                <button id="saveSettings">Save Settings</button>
+                <p class="hint" id="settingsHint">Theme is saved to your player profile.</p>
+              </div>
+              <div class="panel password-panel" id="passwordPanel">
+                <h2>Account Security</h2>
+                <label>Current password<input id="currentPassword" type="password" /></label>
+                <label>New password<input id="newPassword" type="password" /></label>
+                <button id="changePasswordButton">Update Password</button>
+                <p class="hint" id="passwordHint">Players should change the temporary password after first login.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="controlView">
+            <div class="admin-grid">
+              <div class="panel">
+                <h2>United Nations Control</h2>
+                <p class="muted">This role is separate from every country. It can register players, approve diplomacy, create countries, edit stats, run the economy, and manage the UN.</p>
+                <label>Player email<input id="adminEmail" placeholder="player@gmail.com" /></label>
+                <label>Country<select id="adminCountry"></select></label>
+                <label>Assign to<input id="adminLeader" placeholder="@username or NPC name" /></label>
+                <label>Temporary password<input id="adminPassword" type="password" placeholder="At least 6 characters" /></label>
+                <label>Controller<select id="adminController">
+                  <option value="player">Player</option>
+                  <option value="npc">NPC</option>
+                  <option value="admin">Country Admin</option>
+                  <option value="un">United Nations</option>
+                  <option value="open">Open</option>
+                </select></label>
+                <label>NPC strategy<select id="npcStrategy">
+                  <option value="balanced">Balanced</option>
+                  <option value="trade">Trade</option>
+                  <option value="military">Military</option>
+                  <option value="science">Science</option>
+                </select></label>
+                <button data-admin-action="assign">Assign Country</button>
+                <label class="checkline"><input id="writerPermission" type="checkbox" />Can write articles</label>
+                <button data-admin-action="profile">Create Player Profile</button>
+                <button data-admin-action="setPassword">Reset Player Password</button>
+              </div>
+
+              <div class="panel">
+                <h2>World Controls</h2>
+                <button data-admin-action="economyWeek">Run Weekly Economy</button>
+                <button data-admin-action="sanction">UN Sanction Selected Country</button>
+                <button data-admin-action="peacekeeping">UN Peacekeeping Selected Country</button>
+                <p class="hint" id="adminHint">Admin actions apply to the selected country.</p>
+              </div>
+
+              <div class="panel admin-ai-panel">
+                <h2>UN Strategy AI</h2>
+                <p class="muted">Ask for help with diplomacy, wars, economy, countries, or pending requests.</p>
+                <label>Strategy question<textarea id="adminAiQuestion" maxlength="420" placeholder="e.g., What should the UN do about pending wars and weak economies?"></textarea></label>
+                <button id="adminAiButton" type="button">Get Strategy</button>
+                <div class="ai-advice" id="adminAiAdvice"></div>
+              </div>
+
+              <div class="panel">
+                <h2>Create Union</h2>
+                <label>Union title<input id="unionTitle" placeholder="Atlantic Security Union" /></label>
+                <label>Union image URL<input id="unionImage" placeholder="https://..." /></label>
+                <label>Leader country<select id="unionLeader"></select></label>
+                <label>Weekly bank contribution %<input id="unionContribution" type="number" min="0" max="20" step="0.1" value="1" /></label>
+                <label>Enemies<textarea id="unionEnemies" maxlength="240" placeholder="Comma-separated enemy countries or unions..."></textarea></label>
+                <label>Description<textarea id="unionDescription" maxlength="700" placeholder="What is this union for?"></textarea></label>
+                <button data-admin-action="createUnion">Create Union</button>
+              </div>
+
+              <div class="panel">
+                <h2>Create Country</h2>
+                <p class="muted">Type the new country's name here. Existing countries are edited or deleted from the Countries tab.</p>
+                <label>New country name<input id="newCountryName" placeholder="New Republic" /></label>
+                <label>Government<input id="newGovernment" placeholder="Republic" /></label>
+                <label>Color<input id="newCountryColor" type="color" value="#0f766e" /></label>
+                <label>Player email<input id="newCountryEmail" placeholder="player@gmail.com" /></label>
+                <label>Assign to<input id="newCountryLeader" placeholder="@username or NPC name" /></label>
+                <label>Temporary password<input id="newCountryPassword" type="password" placeholder="At least 6 characters" /></label>
+                <label>Controller<select id="newCountryController">
+                  <option value="player">Player</option>
+                  <option value="npc">NPC</option>
+                  <option value="admin">Country Admin</option>
+                  <option value="un">United Nations</option>
+                  <option value="open">Open</option>
+                </select></label>
+                <label>NPC strategy<select id="newCountryNpcStrategy">
+                  <option value="balanced">Balanced</option>
+                  <option value="trade">Trade</option>
+                  <option value="military">Military</option>
+                  <option value="science">Science</option>
+                </select></label>
+                <label class="checkline"><input id="newCountryWriterPermission" type="checkbox" />Can write articles</label>
+                <div class="edit-grid">
+                  <label>GDP $T<input id="newGdp" type="number" step="0.1" value="1" /></label>
+                  <label>Population M<input id="newPopulation" type="number" step="0.1" value="5" /></label>
+                  <label>Latitude<input id="newLat" type="number" step="0.1" value="0" /></label>
+                  <label>Longitude<input id="newLon" type="number" step="0.1" value="0" /></label>
+                </div>
+                <button data-admin-action="createCountry">Create Country</button>
+              </div>
+
+              <div class="panel">
+                <h2>United Nations</h2>
+                <p class="muted">Secretary-General: <strong id="unSecretary">United Nations Admin</strong></p>
+                <label>Resolution title<input id="resolutionTitle" placeholder="Peacekeeping mandate..." /></label>
+                <label>Resolution text<textarea id="resolutionBody" maxlength="260" placeholder="Write the UN decision..."></textarea></label>
+                <button data-admin-action="unResolution">Publish Resolution</button>
+                <div id="resolutions"></div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-title-row">
+                  <h2>Diplomacy Approval</h2>
+                  <span class="pending-pill" id="pendingDiplomacyCount">0 pending</span>
+                </div>
+                <label>UN note<input id="unDiplomacyNote" placeholder="Reason for approval or rejection..." /></label>
+                <div id="diplomacyAdminList"></div>
+              </div>
+
+              <div class="panel stat-editor">
+                <h2>Country Stat Editor</h2>
+                <div class="edit-grid" id="statEditor"></div>
+                <button data-admin-action="stats">Save Country Statistics</button>
+              </div>
+
+              <div class="panel">
+                <h2>Registered Players</h2>
+                <div id="profileList"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="articlesView">
+            <div class="globe-hero">
+              <p class="eyebrow">Published world articles</p>
+              <h2>The Globe</h2>
+              <p>All published articles from approved writers and the United Nations newsroom.</p>
+            </div>
+            <div class="globe-layout">
+              <div class="globe-lead" id="globeLead"></div>
+              <div class="globe-stack" id="articles"></div>
+            </div>
+          </section>
+
+          <section class="view" id="writeView">
+            <div class="section-head">
+              <h2>Newsroom</h2>
+              <p>Selected writers and UN/Admin can draft, improve, publish, edit, and manage articles here.</p>
+            </div>
+            <div class="newsroom" id="articleComposer">
+              <div class="newsroom-top">
+                <div>
+                  <input id="articleTitle" class="article-title-input" maxlength="90" placeholder="Untitled World News article" />
+                  <p><span id="writingCount">0</span> writing notes · Saved when published</p>
+                </div>
+                <button id="publishArticle">Publish</button>
+                <button id="cancelArticleEdit" class="secondary-button" type="button" hidden>Cancel Edit</button>
+              </div>
+              <div class="editor-toolbar">
+                <button data-format="title">T</button>
+                <button data-format="heading">Heading</button>
+                <button data-format="bold">B</button>
+                <button data-format="italic">I</button>
+                <button data-format="list">List</button>
+                <button data-format="quote">Quote</button>
+                <button id="improveArticle">AI Grammar + Rewrite</button>
+              </div>
+              <div class="newsroom-body">
+                <main class="article-page">
+                  <textarea id="articleBody" maxlength="1600" placeholder="Start writing your article..."></textarea>
+                  <div class="proofing">
+                    <div><strong>Proofing preview</strong><p id="proofingText">Writing checks appear here as you type.</p></div>
+                    <div><strong>Hover underlines for changes</strong></div>
+                  </div>
+                </main>
+                <aside class="article-sidebar">
+                  <section>
+                    <h2>Image link</h2>
+                    <input id="articleImageUrl" placeholder="Paste image URL..." />
+                    <button id="uploadImageButton">Upload image</button>
+                    <input id="articleUpload" type="file" accept="image/*" hidden />
+                  </section>
+                  <section class="breaking-row">
+                    <div><h2>Breaking news</h2><p>Pins one top story.</p></div>
+                    <label class="switch"><input id="articleBreaking" type="checkbox" /><span></span></label>
+                  </section>
+                  <section>
+                    <h2>Writing notes <button id="checkArticle">Check</button></h2>
+                    <p id="articleHint">No current notes.</p>
+                  </section>
+                </aside>
+              </div>
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

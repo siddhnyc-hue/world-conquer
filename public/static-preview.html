@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>World Conquer 2026 Static Preview</title>
+    <link rel="stylesheet" href="./style.css" />
+    <style>
+      body {
+        background: var(--bg);
+      }
+
+      .static-banner {
+        margin-bottom: 18px;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--muted);
+      }
+
+      .static-banner strong {
+        color: var(--ink);
+      }
+
+      .static-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .static-demo-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .static-request {
+        display: grid;
+        gap: 12px;
+      }
+
+      .static-only-view {
+        display: none;
+      }
+
+      .static-only-view.active {
+        display: block;
+      }
+
+      @media (max-width: 900px) {
+        .static-demo-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body class="logged-in" data-theme="light">
+    <div class="app-layout" id="appLayout">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">
+            <svg class="globe-logo" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="20"></circle>
+              <path d="M4 24h40M24 4c6 6 9 13 9 20s-3 14-9 20M24 4c-6 6-9 13-9 20s3 14 9 20M9 14c4 3 9 5 15 5s11-2 15-5M9 34c4-3 9-5 15-5s11 2 15 5"></path>
+            </svg>
+          </div>
+          <span>Static preview</span>
+        </div>
+        <nav class="tabs" aria-label="Sections">
+          <button class="tab active" data-static-view="dashboard"><span class="tab-icon">D</span>Dashboard</button>
+          <button class="tab" data-static-view="countries"><span class="tab-icon">C</span>Countries</button>
+          <button class="tab" data-static-view="economy"><span class="tab-icon">$</span>Economy</button>
+          <button class="tab" data-static-view="diplomacy"><span class="tab-icon">U</span>Diplomacy</button>
+          <button class="tab" data-static-view="globe"><span class="tab-icon">G</span>The Globe</button>
+          <button class="tab" data-static-view="settings"><span class="tab-icon">S</span>Settings</button>
+        </nav>
+      </aside>
+
+      <div class="content-area">
+        <header class="appbar">
+          <label class="search"><span>Search</span><input placeholder="Static preview..." /></label>
+          <button class="icon-button" title="Players">P</button>
+          <button class="icon-button" title="Settings">S</button>
+        </header>
+
+        <main class="shell">
+          <div class="static-banner">
+            <strong>Static preview mode.</strong>
+            This opens without the server so you can see the UI, layout, and font. Login, chat, saving, and multiplayer need the server.
+          </div>
+
+          <section class="hero-card">
+            <div>
+              <p class="eyebrow">Live country dashboard</p>
+              <h1>World Conquer 2026</h1>
+              <p class="subcopy">Country leaders submit requests to the United Nations. The UN approves or denies, then the computer handles transactions automatically.</p>
+            </div>
+            <div class="week-card">
+              <span>Week</span>
+              <strong>1</strong>
+              <small>Static preview file</small>
+            </div>
+          </section>
+
+          <section class="static-only-view active" id="static-dashboard">
+            <div class="dashboard-grid no-map-dashboard">
+              <aside class="panel">
+                <div class="identity">
+                  <span class="badge" style="background:#111827"></span>
+                  <div><strong>United Nations Admin</strong><small>Global control role</small></div>
+                </div>
+                <div class="stats rich-stats">
+                  <div class="stat"><span>GDP</span><strong>$62T</strong></div>
+                  <div class="stat"><span>Treasury</span><strong>$149T</strong></div>
+                  <div class="stat"><span>Debt</span><strong>$0T</strong></div>
+                  <div class="stat"><span>Army</span><strong>0M</strong></div>
+                  <div class="stat"><span>Stability</span><strong>78%</strong></div>
+                  <div class="stat"><span>Population</span><strong>29.6M</strong></div>
+                </div>
+                <div class="controls">
+                  <button>Stimulus</button>
+                  <button>Defense</button>
+                </div>
+              </aside>
+              <div class="panel dashboard-news">
+                <h2>The Globe Briefing</h2>
+                <div class="message">World room created. United Nations Admin has global admin access.</div>
+                <div class="message">Players submit diplomacy to the UN for checking.</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="static-only-view" id="static-countries">
+            <div class="section-head">
+              <h2>Countries Available</h2>
+              <p>Countries are assigned by admin. This preview shows saved country samples.</p>
+            </div>
+            <div class="country-grid">
+              <article class="country-card selected-card"><div class="card-top"><span class="swatch" style="background:#111827"></span><div><h3>Bharat Empire</h3><p>Empire</p></div></div><div class="mini-grid"><span>Leader</span><strong>Available</strong><span>GDP</span><strong>$62T</strong><span>Treasury</span><strong>$149T</strong></div></article>
+              <article class="country-card"><div class="card-top"><span class="swatch" style="background:#2563eb"></span><div><h3>United States</h3><p>Federal Republic</p></div></div><div class="mini-grid"><span>Leader</span><strong>Available</strong><span>GDP</span><strong>$241T</strong><span>Treasury</span><strong>$578T</strong></div></article>
+              <article class="country-card"><div class="card-top"><span class="swatch" style="background:#dc2626"></span><div><h3>China</h3><p>People's Republic</p></div></div><div class="mini-grid"><span>Leader</span><strong>Available</strong><span>GDP</span><strong>$181T</strong><span>Treasury</span><strong>$434T</strong></div></article>
+              <article class="country-card"><div class="card-top"><span class="swatch" style="background:#16a34a"></span><div><h3>Brazil</h3><p>Republic</p></div></div><div class="mini-grid"><span>Leader</span><strong>Available</strong><span>GDP</span><strong>$21T</strong><span>Treasury</span><strong>$50T</strong></div></article>
+            </div>
+          </section>
+
+          <section class="static-only-view" id="static-economy">
+            <div class="section-head">
+              <h2>Weekly Economy</h2>
+              <p>Transactions update treasury and debt after UN approval.</p>
+            </div>
+            <div class="economy-summary static-demo-grid">
+              <div><span>Total GDP</span><strong>$505T</strong></div>
+              <div><span>Countries</span><strong>32</strong></div>
+              <div><span>Researching</span><strong>0</strong></div>
+            </div>
+            <div class="economy-table wide-table">
+              <div class="table-head"><span>Country</span><span>GDP</span><span>GDP/week</span><span>Treasury</span><span>Debt</span><span>Army Tier</span><span>Navy Tier</span><span>Air Tier</span></div>
+              <div class="table-row"><span>Bharat Empire</span><span>$62T</span><span>$0T</span><span>$149T</span><span>$0T</span><span>-</span><span>-</span><span>-</span></div>
+              <div class="table-row"><span>United States</span><span>$241T</span><span>$0T</span><span>$578T</span><span>$0T</span><span>-</span><span>-</span><span>-</span></div>
+              <div class="table-row"><span>China</span><span>$181T</span><span>$0T</span><span>$434T</span><span>$0T</span><span>-</span><span>-</span><span>-</span></div>
+            </div>
+          </section>
+
+          <section class="static-only-view" id="static-diplomacy">
+            <div class="section-head diplomacy-head">
+              <h2>Diplomacy</h2>
+              <p>Requests go to the United Nations for checking. Approval triggers automatic treasury/debt updates.</p>
+            </div>
+            <div class="tool-tabs">
+              <button class="tool-tab active">Troops</button>
+              <button class="tool-tab">Research</button>
+              <button class="tool-tab">Nuclear</button>
+              <button class="tool-tab">Loans</button>
+              <button class="tool-tab">Alliances</button>
+              <button class="tool-tab">Orders</button>
+            </div>
+            <div class="diplomacy-layout">
+              <div class="panel diplomacy-request-card static-request">
+                <h2>Order Troops</h2>
+                <p class="muted">Orders cost treasury money and arrive after the next weekly update.</p>
+                <label>Request title<input value="Order 250K troops" /></label>
+                <label>Amount or terms<textarea>Order 250 for 250K troops. Station at the northern border.</textarea></label>
+                <button>Submit for UN Approval: Pay $0.03T</button>
+                <div class="note-box">The UN approves or denies. The computer deducts the money after approval.</div>
+              </div>
+              <div class="panel">
+                <h2>Approval Queue</h2>
+                <article class="resolution">
+                  <h3><span class="type-pill">loan</span>UN loan request</h3>
+                  <p>Saudi Arabia to United Nations: Request $2T from the United Nations.</p>
+                  <span>under UN review · UN loan: $2T</span>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section class="static-only-view" id="static-globe">
+            <div class="globe-hero">
+              <p class="eyebrow">International newsroom</p>
+              <h2>The Globe</h2>
+              <p>Official stories, breaking updates, speeches, and player-written dispatches from the world room.</p>
+            </div>
+            <div class="globe-layout">
+              <div class="globe-lead">
+                <article class="article globe-story lead-story breaking-story">
+                  <h3>t</h3>
+                  <p>test</p>
+                  <span>United Nations Admin</span>
+                </article>
+              </div>
+              <div class="globe-stack">
+                <article class="article globe-story">
+                  <h3>World Conquer 2026 Opens</h3>
+                  <p>The first world room is online. Admin can register players by email, assign countries, and authorize writers.</p>
+                  <span>United Nations Admin</span>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section class="static-only-view" id="static-settings">
+            <div class="settings-layout">
+              <div class="panel">
+                <h2>Theme</h2>
+                <label>Dashboard theme<select id="staticTheme">
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                  <option value="ocean">Ocean</option>
+                  <option value="forest">Forest</option>
+                  <option value="royal">Royal</option>
+                  <option value="sunset">Sunset</option>
+                  <option value="graphite">Graphite</option>
+                  <option value="rose">Rose</option>
+                </select></label>
+                <p class="hint">This theme selector works in the static preview for visual testing.</p>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      document.querySelectorAll("[data-static-view]").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll("[data-static-view]").forEach((tab) => tab.classList.toggle("active", tab === button));
+          document.querySelectorAll(".static-only-view").forEach((view) => view.classList.toggle("active", view.id === "static-" + button.dataset.staticView));
+        });
+      });
+
+      document.querySelector("#staticTheme").addEventListener("change", (event) => {
+        document.body.dataset.theme = event.target.value;
+      });
+    </script>
+  </body>
+</html>
