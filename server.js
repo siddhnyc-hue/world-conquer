@@ -1,15 +1,18 @@
 import http from "node:http";
-import { createHash } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
+import { createHash, randomUUID } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, "public");
-const dataPath = path.join(__dirname, "world-state.json");
-const backupDataPath = path.join(__dirname, "world-state.backup.json");
+const bundledDataPath = path.join(__dirname, "world-state.json");
+const bundledBackupDataPath = path.join(__dirname, "world-state.backup.json");
+const writableDir = process.env.VERCEL ? path.join("/tmp", "world-conquer") : __dirname;
+const dataPath = path.join(writableDir, "world-state.json");
+const backupDataPath = path.join(writableDir, "world-state.backup.json");
 const port = Number(process.env.PORT || 4173);
-const host = process.env.HOST || "127.0.0.1";
+const host = process.env.HOST || "0.0.0.0";
 const oneWeekMs = 7 * 24 * 60 * 60 * 1000;
 
 const countries = {
@@ -145,23 +148,22 @@ const state = {
 };
 
 async function loadSavedState() {
-  try {
-    const saved = JSON.parse(await readFile(dataPath, "utf8"));
-    Object.assign(state, saved);
-  } catch (error) {
-    if (error.code !== "ENOENT") console.warn("Could not load saved state:", error.message);
+  const candidates = [...new Set([dataPath, backupDataPath, bundledDataPath, bundledBackupDataPath])];
+  for (const candidate of candidates) {
     try {
-      const backup = JSON.parse(await readFile(backupDataPath, "utf8"));
-      Object.assign(state, backup);
-      console.warn("Loaded backup world state.");
-    } catch (backupError) {
-      if (error.code !== "ENOENT" || backupError.code !== "ENOENT") console.warn("Could not load backup state:", backupError.message);
+      const saved = JSON.parse(await readFile(candidate, "utf8"));
+      Object.assign(state, saved);
+      if (candidate === backupDataPath || candidate === bundledBackupDataPath) console.warn("Loaded backup world state.");
+      return;
+    } catch (error) {
+      if (error.code !== "ENOENT") console.warn(`Could not load state from ${candidate}:`, error.message);
     }
   }
 }
 
 async function saveState() {
   const snapshot = JSON.stringify(state, null, 2);
+  await mkdir(writableDir, { recursive: true });
   await writeFile(backupDataPath, snapshot);
   await writeFile(dataPath, snapshot);
 }
@@ -558,7 +560,7 @@ function runUnionTransactions() {
       country.treasury = round2(country.treasury - paid);
       union.bank = round2((union.bank || 0) + paid);
       union.transactions.unshift({
-        id: crypto.randomUUID(),
+        id: randomUUID(),
         type: "weekly-contribution",
         text: `AI collected ${transactionLabel(paid)} from ${country.name} for ${union.title}.`,
         at: Date.now()
@@ -651,7 +653,7 @@ function createUnion(body) {
   if (!leader) return { ok: false, error: "Choose a valid leader country." };
   const percent = clamp(Number(body.contributionPercent || 1), 0, 20);
   const union = {
-    id: crypto.randomUUID(),
+    id: randomUUID(),
     title,
     imageUrl: String(body.imageUrl || "").trim().slice(0, 500),
     leaderCountryId: leader.id,
@@ -684,14 +686,14 @@ function adminUnionAction(body) {
     if (!country) return { ok: false, error: "Country not found." };
     union.pendingCountryIds = union.pendingCountryIds.filter((id) => id !== country.id);
     if (!union.memberCountryIds.includes(country.id)) union.memberCountryIds.push(country.id);
-    union.transactions.unshift({ id: crypto.randomUUID(), type: "join-approved", text: `UN approved ${country.name} into ${union.title}.`, at: Date.now() });
+    union.transactions.unshift({ id: randomUUID(), type: "join-approved", text: `UN approved ${country.name} into ${union.title}.`, at: Date.now() });
     log(`United Nations approved ${country.name} into ${union.title}.`);
     return { ok: true };
   }
   if (body.unionAction === "denyJoin") {
     if (!country) return { ok: false, error: "Country not found." };
     union.pendingCountryIds = union.pendingCountryIds.filter((id) => id !== country.id);
-    union.transactions.unshift({ id: crypto.randomUUID(), type: "join-denied", text: `UN denied ${country.name}'s request to join ${union.title}.`, at: Date.now() });
+    union.transactions.unshift({ id: randomUUID(), type: "join-denied", text: `UN denied ${country.name}'s request to join ${union.title}.`, at: Date.now() });
     log(`United Nations denied ${country.name}'s request to join ${union.title}.`);
     return { ok: true };
   }
@@ -708,7 +710,7 @@ function adminUnionAction(body) {
     union.description = String(body.description ?? union.description ?? "").trim().slice(0, 700);
     union.contributionPercent = clamp(Number(body.contributionPercent ?? union.contributionPercent), 0, 20);
     union.enemies = String(body.enemies || "").split(",").map((item) => item.trim()).filter(Boolean).slice(0, 12);
-    union.transactions.unshift({ id: crypto.randomUUID(), type: "settings", text: `UN updated ${union.title}'s details.`, at: Date.now() });
+    union.transactions.unshift({ id: randomUUID(), type: "settings", text: `UN updated ${union.title}'s details.`, at: Date.now() });
     return { ok: true };
   }
   return { ok: false, error: "Unknown union admin action." };
@@ -726,7 +728,7 @@ function playerUnionAction(player, body) {
   if (action === "join") {
     if (isMember) return { ok: false, error: "Your country is already in this union." };
     if (!union.pendingCountryIds.includes(country.id)) union.pendingCountryIds.push(country.id);
-    union.transactions.unshift({ id: crypto.randomUUID(), type: "join-request", text: `${country.name} requested to join ${union.title}. UN approval required.`, at: Date.now() });
+    union.transactions.unshift({ id: randomUUID(), type: "join-request", text: `${country.name} requested to join ${union.title}. UN approval required.`, at: Date.now() });
     log(`${country.name} requested to join ${union.title}.`);
     return { ok: true };
   }
@@ -739,7 +741,7 @@ function playerUnionAction(player, body) {
     if (country.treasury < amount) return { ok: false, error: "Not enough treasury for that donation." };
     country.treasury = round2(country.treasury - amount);
     union.bank = round2((union.bank || 0) + amount);
-    union.transactions.unshift({ id: crypto.randomUUID(), type: "union-donation", text: `AI moved ${transactionLabel(amount)} from ${country.name} to ${union.title}'s bank.`, at: Date.now() });
+    union.transactions.unshift({ id: randomUUID(), type: "union-donation", text: `AI moved ${transactionLabel(amount)} from ${country.name} to ${union.title}'s bank.`, at: Date.now() });
     return { ok: true };
   }
 
@@ -751,14 +753,14 @@ function playerUnionAction(player, body) {
     if (country.treasury < amount) return { ok: false, error: "Not enough treasury for that donation." };
     country.treasury = round2(country.treasury - amount);
     target.treasury = round2(target.treasury + amount);
-    union.transactions.unshift({ id: crypto.randomUUID(), type: "member-donation", text: `AI transferred ${transactionLabel(amount)} from ${country.name} to ${target.name}.`, at: Date.now() });
+    union.transactions.unshift({ id: randomUUID(), type: "member-donation", text: `AI transferred ${transactionLabel(amount)} from ${country.name} to ${target.name}.`, at: Date.now() });
     return { ok: true };
   }
 
   if (action === "chat") {
     const text = String(body.text || "").trim().slice(0, 260);
     if (!text) return { ok: false, error: "Write a chat message first." };
-    union.chat.push({ id: crypto.randomUUID(), countryId: country.id, countryName: country.name, text, at: Date.now() });
+    union.chat.push({ id: randomUUID(), countryId: country.id, countryName: country.name, text, at: Date.now() });
     union.chat = union.chat.slice(-80);
     return { ok: true };
   }
@@ -766,7 +768,7 @@ function playerUnionAction(player, body) {
   if (action === "description") {
     if (!isLeader) return { ok: false, error: "Only the union leader can edit the description." };
     union.description = String(body.description || "").trim().slice(0, 700);
-    union.transactions.unshift({ id: crypto.randomUUID(), type: "description", text: `${country.name} updated ${union.title}'s description.`, at: Date.now() });
+    union.transactions.unshift({ id: randomUUID(), type: "description", text: `${country.name} updated ${union.title}'s description.`, at: Date.now() });
     return { ok: true };
   }
 
@@ -784,7 +786,7 @@ function submitDiplomacy(player, body) {
   const terms = String(body.terms || "").trim().slice(0, 600);
   if (!title || !terms) return { ok: false, error: "Diplomacy needs a title and terms." };
   state.diplomacy.unshift({
-    id: crypto.randomUUID(),
+    id: randomUUID(),
     type,
     title,
     terms,
@@ -1029,7 +1031,7 @@ function applyAdminAction(body) {
     const text = String(body.body || "").trim().slice(0, 260);
     if (!title || !text) return { ok: false, error: "UN resolutions need a title and text." };
     state.un.resolutions.unshift({
-      id: crypto.randomUUID(),
+      id: randomUUID(),
       title,
       body: text,
       status: "active",
@@ -1074,7 +1076,7 @@ function createWarRecord(item) {
   attacker.territory = Math.max(1, attacker.territory + landDelta);
   defender.territory = Math.max(1, defender.territory - landDelta);
   state.wars.unshift({
-    id: crypto.randomUUID(),
+    id: randomUUID(),
     diplomacyId: item.id,
     attackerId: attacker.id,
     defenderId: defender.id,
@@ -1096,7 +1098,7 @@ function publishArticle(body) {
   const text = String(body.body || "").trim().slice(0, 900);
   if (!title || !text) return { ok: false, error: "Articles need a title and body." };
   state.articles.unshift({
-    id: crypto.randomUUID(),
+    id: randomUUID(),
     title,
     body: text,
     author: player.name,
@@ -1171,7 +1173,7 @@ function sendChat(body) {
   const text = String(body.text || "").trim().slice(0, 260);
   if (!text) return { ok: false, error: "Write a message first." };
   state.chat.push({
-    id: crypto.randomUUID(),
+    id: randomUUID(),
     playerId: player.id,
     name: profile?.name || player.name,
     countryId: player.countryId,
@@ -1195,7 +1197,7 @@ function sendDirectChat(body) {
   const text = String(body.text || "").trim().slice(0, 260);
   if (!text) return { ok: false, error: "Write a message first." };
   state.directChats.push({
-    id: crypto.randomUUID(),
+    id: randomUUID(),
     fromPlayerId: player.id,
     toPlayerId: toProfile.id,
     fromName: profile?.name || player.name,
@@ -1208,15 +1210,17 @@ function sendDirectChat(body) {
   return { ok: true };
 }
 
-setInterval(() => {
-  if (Date.now() >= state.nextEconomyUpdate) {
-    runEconomyWeek("weekly schedule");
-    saveState().catch((error) => console.warn("Could not save state:", error.message));
-    broadcast();
-  }
-}, 60_000);
+if (!process.env.VERCEL) {
+  setInterval(() => {
+    if (Date.now() >= state.nextEconomyUpdate) {
+      runEconomyWeek("weekly schedule");
+      saveState().catch((error) => console.warn("Could not save state:", error.message));
+      broadcast();
+    }
+  }, 60_000);
+}
 
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`);
 
   try {
@@ -1382,8 +1386,14 @@ const server = http.createServer(async (req, res) => {
     console.error(error);
     return sendJson(res, 500, { error: "Server error" });
   }
-});
+}
 
-server.listen(port, host, () => {
-  console.log(`Country Leaders is running at http://${host}:${port}`);
-});
+const server = http.createServer(handleRequest);
+
+if (!process.env.VERCEL) {
+  server.listen(port, host, () => {
+    console.log(`Country Leaders is running at http://${host}:${port}`);
+  });
+}
+
+export default handleRequest;
